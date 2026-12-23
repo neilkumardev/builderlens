@@ -1,0 +1,60 @@
+# Generate .env first:  python scripts/make_env.py
+# Ports bind to localhost only. Put a TLS reverse proxy in front before exposing this.
+x-api-env: &api-env
+  BUILDERLENS_ENV: production
+  DATABASE_URL: postgresql+psycopg://builderlens:${POSTGRES_PASSWORD:?run scripts/make_env.py}@db:5432/builderlens
+  REDIS_URL: redis://redis:6379/0
+  JWT_SECRET: ${JWT_SECRET:?}
+  DATA_KEY: ${DATA_KEY:?}
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: builderlens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: builderlens
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "builderlens"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+  api:
+    build: .
+    environment: *api-env
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+  worker:
+    build: .
+    environment: *api-env
+    command: ["rq", "worker", "--url", "redis://redis:6379/0", "--with-scheduler", "builderlens"]
+    depends_on: [api]
+  web:
+    build: ./web
+    environment:
+      API_URL: http://api:8000
+      AUTH_SECRET: ${AUTH_SECRET:?}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+
+  # Isolated local analysis: transcripts mounted read-only, no network at all.
+  #   docker compose run --rm analyze
+  analyze:
+    build: .
+    profiles: [analyze]
+    network_mode: none
+    user: "${HOST_UID:-1000}"
+    command: ["builderlens", "analyze", "--local-only", "--home", "/transcripts"]
+    environment:
+      BUILDERLENS_DATA: /data
+    volumes:
+      - ${HOME}/.claude/projects:/transcripts/.claude/projects:ro
+      - ${HOME}/.codex/sessions:/transcripts/.codex/sessions:ro
+      - ./.builderlens-docker:/data
+
+volumes:
+  pgdata:

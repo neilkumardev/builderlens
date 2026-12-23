@@ -1,0 +1,21 @@
+{
+  "min_sessions": 5,
+  "primary_threshold": 0.5,
+  "secondary_threshold": 0.4,
+  "archetypes": [
+    {"id": "systems_architect", "name": "Systems Architect", "description": "Designs systems before implementation.",
+     "features": [["planned_share", 0.6, 2], ["signal:scoped_spec", 0.5, 2], ["signal:decomposes_work", 0.3, 1]]},
+    {"id": "rapid_experimenter", "name": "Rapid Experimenter", "description": "Prioritizes prototypes and fast iteration.",
+     "features": [["unplanned_share", 0.8, 1], ["short_prompt_share", 0.6, 1], ["signal:unverified_change", 0.5, 2]]},
+    {"id": "quality_specialist", "name": "Quality Specialist", "description": "Emphasizes verification and maintainability.",
+     "features": [["signal:runs_tests", 0.5, 2], ["signal:verifies_after_edit", 0.5, 2], ["signal:reproduces_first", 0.15, 1]]},
+    {"id": "product_builder", "name": "Product Builder", "description": "Makes decisions around user needs.",
+     "features": [["signal:user_focus", 0.4, 2], ["signal:scope_control", 0.3, 1], ["signal:integrates_feedback", 0.3, 1]]},
+    {"id": "agent_orchestrator", "name": "Agent Orchestrator", "description": "Coordinates multiple agents and parallel tasks.",
+     "features": [["signal:delegates_work", 0.3, 2], ["parallel_share", 0.5, 2], ["multi_agent", 1, 1]]},
+    {"id": "technical_investigator", "name": "Technical Investigator", "description": "Uses structured debugging and experimentation.",
+     "features": [["signal:recovers_from_errors", 0.3, 2], ["signal:reproduces_first", 0.2, 2], ["clarification_rate", 0.2, 1]]},
+    {"id": "independent_operator", "name": "Independent Operator", "description": "Lets the agent run with few interventions.",
+     "features": [["low_intervention_share", 0.8, 2], ["commands_per_prompt", 8, 2]]}
+  ]
+}

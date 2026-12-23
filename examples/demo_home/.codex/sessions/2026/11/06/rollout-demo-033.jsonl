@@ -1,0 +1,17 @@
+{"timestamp": "2026-11-06T10:00:00Z", "type": "session_meta", "payload": {"session_id": "demo-033", "cwd": "/demo/projects/search-service"}}
+{"timestamp": "2026-11-06T10:00:00Z", "type": "turn_context", "payload": {"model": "demo-codex-model"}}
+{"timestamp": "2026-11-06T10:00:40Z", "type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "Plan first: add CSV export to `reports/export.py`. It must stream rows, never load the whole table, and users need a progress message.\n- add the endpoint\n- add tests\n- update the docs"}]}}
+{"timestamp": "2026-11-06T10:01:20Z", "type": "response_item", "payload": {"type": "function_call", "name": "update_plan", "call_id": "c1", "arguments": "{}"}}
+{"timestamp": "2026-11-06T10:02:00Z", "type": "response_item", "payload": {"type": "custom_tool_call", "name": "apply_patch", "call_id": "c2", "input": "*** Begin Patch\n*** Update File: reports/export.py\n*** End Patch"}}
+{"timestamp": "2026-11-06T10:02:40Z", "type": "response_item", "payload": {"type": "custom_tool_call_output", "call_id": "c2", "output": "Exit code: 0"}}
+{"timestamp": "2026-11-06T10:03:20Z", "type": "response_item", "payload": {"type": "custom_tool_call", "name": "apply_patch", "call_id": "c3", "input": "*** Begin Patch\n*** Update File: tests/test_export.py\n*** End Patch"}}
+{"timestamp": "2026-11-06T10:04:00Z", "type": "response_item", "payload": {"type": "custom_tool_call_output", "call_id": "c3", "output": "Exit code: 0"}}
+{"timestamp": "2026-11-06T10:04:40Z", "type": "response_item", "payload": {"type": "function_call", "name": "exec_command", "call_id": "c4", "arguments": "{\"cmd\": \"pytest tests/test_export.py\"}"}}
+{"timestamp": "2026-11-06T10:05:20Z", "type": "response_item", "payload": {"type": "function_call_output", "call_id": "c4", "output": "Process exited with code 0"}}
+{"timestamp": "2026-11-06T10:06:00Z", "type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "For now skip XLSX, only do CSV. Make sure auth is checked on the endpoint."}]}}
+{"timestamp": "2026-11-06T10:06:40Z", "type": "response_item", "payload": {"type": "custom_tool_call", "name": "apply_patch", "call_id": "c6", "input": "*** Begin Patch\n*** Update File: api/routes.py\n*** End Patch"}}
+{"timestamp": "2026-11-06T10:07:20Z", "type": "response_item", "payload": {"type": "custom_tool_call_output", "call_id": "c6", "output": "Exit code: 0"}}
+{"timestamp": "2026-11-06T10:08:00Z", "type": "response_item", "payload": {"type": "function_call", "name": "exec_command", "call_id": "c7", "arguments": "{\"cmd\": \"pytest -q\"}"}}
+{"timestamp": "2026-11-06T10:08:40Z", "type": "response_item", "payload": {"type": "function_call_output", "call_id": "c7", "output": "Process exited with code 0"}}
+{"timestamp": "2026-11-06T10:09:20Z", "type": "response_item", "payload": {"type": "function_call", "name": "exec_command", "call_id": "c8", "arguments": "{\"cmd\": \"git commit -am 'CSV export'\"}"}}
+{"timestamp": "2026-11-06T10:10:00Z", "type": "response_item", "payload": {"type": "function_call_output", "call_id": "c8", "output": "Process exited with code 0"}}

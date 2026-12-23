@@ -1,0 +1,8 @@
+.venv
+.secrets
+.env
+*.db
+**/__pycache__
+web/node_modules
+web/.next
+.builderlens-docker

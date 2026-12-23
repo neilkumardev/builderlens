@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+:root { --paper: #f4f5f1; --card: #ffffff; --ink: #141817; --muted: #59625f; --line: #dde1dc; --accent: #00897b; --warn: #a04a12; }
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #101312; --card: #171a19; --ink: #e9ece9; --muted: #9ba5a1; --line: #2a302e; --accent: #2a9d8a; --warn: #e3935a; }
+}
+@theme inline {
+  --color-paper: var(--paper); --color-card: var(--card); --color-ink: var(--ink); --color-muted: var(--muted);
+  --color-line: var(--line); --color-accent: var(--accent); --color-warn: var(--warn);
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+body { background: var(--paper); color: var(--ink); font-family: ui-sans-serif, system-ui, sans-serif; }
+h1, h2 { font-family: var(--font-display); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input, select { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; color: var(--ink); }

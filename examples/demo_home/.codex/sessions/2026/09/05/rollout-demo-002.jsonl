@@ -1,0 +1,14 @@
+{"timestamp": "2026-09-05T14:00:00Z", "type": "session_meta", "payload": {"session_id": "demo-002", "cwd": "/demo/projects/invoice-app"}}
+{"timestamp": "2026-09-05T14:00:00Z", "type": "turn_context", "payload": {"model": "demo-codex-model"}}
+{"timestamp": "2026-09-05T14:00:40Z", "type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "make the button blue"}]}}
+{"timestamp": "2026-09-05T14:01:20Z", "type": "response_item", "payload": {"type": "custom_tool_call", "name": "apply_patch", "call_id": "c1", "input": "*** Begin Patch\n*** Update File: src/Button.tsx\n*** End Patch"}}
+{"timestamp": "2026-09-05T14:02:00Z", "type": "response_item", "payload": {"type": "custom_tool_call_output", "call_id": "c1", "output": "Exit code: 0"}}
+{"timestamp": "2026-09-05T14:02:40Z", "type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "no, still wrong"}]}}
+{"timestamp": "2026-09-05T14:03:20Z", "type": "response_item", "payload": {"type": "custom_tool_call", "name": "apply_patch", "call_id": "c3", "input": "*** Begin Patch\n*** Update File: src/Button.tsx\n*** End Patch"}}
+{"timestamp": "2026-09-05T14:04:00Z", "type": "response_item", "payload": {"type": "custom_tool_call_output", "call_id": "c3", "output": "Exit code: 0"}}
+{"timestamp": "2026-09-05T14:04:40Z", "type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "also add a dark mode"}]}}
+{"timestamp": "2026-09-05T14:05:20Z", "type": "response_item", "payload": {"type": "custom_tool_call", "name": "apply_patch", "call_id": "c5", "input": "*** Begin Patch\n*** Update File: src/theme.ts\n*** End Patch"}}
+{"timestamp": "2026-09-05T14:06:00Z", "type": "response_item", "payload": {"type": "custom_tool_call_output", "call_id": "c5", "output": "Exit code: 0"}}
+{"timestamp": "2026-09-05T14:06:40Z", "type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "also a settings screen"}]}}
+{"timestamp": "2026-09-05T14:07:20Z", "type": "response_item", "payload": {"type": "custom_tool_call", "name": "apply_patch", "call_id": "c7", "input": "*** Begin Patch\n*** Update File: src/Settings.tsx\n*** End Patch"}}
+{"timestamp": "2026-09-05T14:08:00Z", "type": "response_item", "payload": {"type": "custom_tool_call_output", "call_id": "c7", "output": "Exit code: 0"}}
