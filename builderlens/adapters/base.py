@@ -11,7 +11,7 @@ from ..schema import Session
 
 TEST_RE = re.compile(r"(?:^|[;&|]\s*|\s)(pytest|py\.test|unittest|jest|vitest|mocha|playwright test|cypress run|go test|cargo test|rspec|phpunit|xcodebuild .*\btest\b|swift test|(?:npm|pnpm|yarn|bun)(?: run)? test[\w:-]*|make (?:test|check)|mvn test|gradle(?:w)? test)\b")
 LINT_RE = re.compile(r"\b(eslint|ruff|mypy|pyright|tsc|flake8|clippy|golangci-lint|prettier --check|(?:npm|pnpm|yarn|bun) run (?:lint|typecheck))\b")
-BUILD_RE = re.compile(r"\b((?:npm|pnpm|yarn|bun) run build|next build|cargo build|go build|xcodebuild|docker (?:compose )?build|tsc -b)\b")
+BUILD_RE = re.compile(r"\b((?:npm|pnpm|yarn|bun) run build|next build|cargo build|go build|swift build|xcodebuild|docker (?:compose )?build|tsc -b)\b")
 COMMIT_RE = re.compile(r"\bgit\b[^;&|]*\bcommit\b")
 PR_RE = re.compile(r"\bgh pr create\b")
 

@@ -12,7 +12,13 @@ transcripts (read-only)
 
 Analysis runs on the developer's machine. The server never receives raw transcripts.
 
+## Habit rates
+`practices.py` turns each session into yes/no facts, only where the habit applied; `outcomes.py`
+reads instruction files and git logs on the developer's machine and returns a flag per habit and a
+one-word outcome per session. `profile/habits.py` aggregates them, on the CLI and the server alike.
+
 ## Scoring
+Rules alone produce no 0-100 score; the formula below applies to model observations.
 Analyzers only emit observations against a fixed rubric (`analysis/rubric.py`), each citing event
 numbers. Scores are arithmetic over them: at most one observation per signal per session,
 `100 * (positive + 1.5) / (positive + negative + 3)` weighted by strength. A dimension needs five

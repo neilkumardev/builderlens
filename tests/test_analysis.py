@@ -19,11 +19,15 @@ def test_report_end_to_end(demo_home):
     sessions, obs = prepared(demo_home)
     r = build_report(sessions, obs, {"analyzer": "rules"}, demo=True)
     assert r["metrics"]["sessions"] == 36 and r["metrics"]["repositories"] == 3
-    assert r["dimensions"]["engineering"]["score"] is not None
+    assert all(d["score"] is None for d in r["dimensions"].values())  # rules alone never grade
+    assert r["dimensions"]["engineering"]["status"] == "rates_only"
     assert r["dimensions"]["product"]["status"] in ("needs_model_analysis", "insufficient_evidence")
-    assert r["dimensions"]["product"]["score"] is None
+    verify = next(h for h in r["habits"] if h["id"] == "verify")
+    assert verify["chances"] > verify["done"] > 0 and verify["rate"] == round(verify["done"] / verify["chances"], 3)
+    assert sum(m["chances"] for m in verify["by_month"]) == verify["chances"]
     assert sum(x["metrics"]["sessions"] for x in r["repositories"]) == 36
-    assert {"unverified_change", "vague_prompt"} <= {x["signal"] for x in r["recommendations"]}
+    assert "unverified_change" in {x["signal"] for x in r["recommendations"]}
+    assert "vague_prompt" not in {x["signal"] for x in r["recommendations"]}  # wording guesses give no advice
     for rec in r["recommendations"]:
         assert rec["observed"] and rec["why"] and rec["action"] and rec["success_criterion"]
     assert all(o["excerpt"] == "" for o in r["observations"])  # excerpts are opt-in

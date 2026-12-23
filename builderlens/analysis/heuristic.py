@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-from ..metrics import CONSTRAINT_RE, CORRECTION_RE, LIST_RE, PLAN_RE, REDIRECT_RE, specificity
+from ..metrics import CONSTRAINT_RE, CORRECTION_RE, LIST_RE, PLAN_RE, REDIRECT_RE, own_words, specificity
 from ..schema import Event, Session
 from .rubric import Observation, allowed_for_prompt_only
 
@@ -17,7 +17,7 @@ STEPS_RE = re.compile(r"(?i)\b(step \d|phase \d|first,? .{0,200}\bthen\b)")
 
 
 def _excerpt(e: Event) -> str:
-    return " ".join(e.text.split())[:200]
+    return " ".join((own_words(e.text) or e.text).split())[:200]
 
 
 def analyze_session(s: Session) -> list[Observation]:
@@ -34,15 +34,16 @@ def analyze_session(s: Session) -> list[Observation]:
     first = prompts[0]
     edits = [e for e in s.events if e.kind == "file_edit"]
     checks = [e for e in s.events if e.kind == "command" and {"test", "build", "lint"} & set(e.tags)]
-    corrections = [p for p in prompts[1:] if CORRECTION_RE.search(p.text)]
+    said = {p.seq: own_words(p.text) for p in prompts}  # what was typed, without pasted material
+    corrections = [p for p in prompts[1:] if CORRECTION_RE.search(said[p.seq])]
 
     # Planning
     plans = [e for e in s.events if e.kind == "plan" and (not edits or e.seq < edits[0].seq)]
-    if edits and (plans or PLAN_RE.search(first.text)):
+    if edits and (plans or PLAN_RE.search(said[first.seq])):
         add("plan_before_code", [plans[0] if plans else first], "A planning step preceded the first edit.")
     if specificity(first.text) >= 3:
         add("scoped_spec", [first], "Opening request states context and constraints.", 3 if specificity(first.text) == 4 else 2)
-    if not plans and not PLAN_RE.search(first.text) and specificity(first.text) < 3:
+    if not plans and not PLAN_RE.search(said[first.seq]) and specificity(first.text) < 3:
         touched = {e.path for e in edits if e.path and not e.sidechain}
         if len(touched) >= 5:
             add("unplanned_broad_change", [first, edits[0]], f"{len(touched)} files were changed with no plan or scoped specification.")
@@ -56,15 +57,15 @@ def analyze_session(s: Session) -> list[Observation]:
     concrete = [p for p in prompts if specificity(p.text) >= 2]
     if len(concrete) >= max(1, len(prompts) // 2):
         add("specific_prompt", concrete[:3], f"{len(concrete)} of {len(prompts)} requests were concrete.")
-    vague = [p for p in prompts if len(p.text.split()) <= 4 and specificity(p.text) == 0 and re.search(r"(?i)\b(fix|broken|wrong|again|not working|doesn'?t work|it)\b", p.text)]
+    vague = [p for p in prompts if len(p.text.split()) <= 4 and specificity(p.text) == 0 and re.search(r"(?i)\b(fix|broken|wrong|again|not working|doesn'?t work|it)\b", said[p.seq])]
     if vague:
         add("vague_prompt", vague[:3], f"{len(vague)} request(s) gave no concrete referent.", min(3, len(vague)))
-    redirects = [p for p in prompts[1:] if REDIRECT_RE.search(p.text[:300]) and specificity(p.text) >= 1]
+    redirects = [p for p in prompts[1:] if REDIRECT_RE.search(said[p.seq][:300]) and specificity(said[p.seq]) >= 1]
     if redirects:
         add("course_correction", redirects[:3], "Redirected the agent with a concrete alternative.")
     run = 0
     for p in prompts[1:]:
-        run = run + 1 if CORRECTION_RE.search(p.text) and specificity(p.text) <= 1 else 0
+        run = run + 1 if CORRECTION_RE.search(said[p.seq]) and specificity(said[p.seq]) <= 1 else 0
         if run == 3:
             add("correction_loop", corrections[:4], "Three consecutive corrections added little new information.", 3)
             break
@@ -108,10 +109,10 @@ def analyze_session(s: Session) -> list[Observation]:
                              ("user_focus", USER_RE, "Framed a request around users."),
                              ("scope_control", SCOPE_RE, "Limited or prioritised scope."),
                              ("integrates_feedback", FEEDBACK_RE, "Fed an observation back into the work.")):
-        hits = [p for p in prompts if rx.search(p.text[:1500])]
+        hits = [p for p in prompts if rx.search(said[p.seq][:1500])]
         if hits and (signal != "scope_control" or CONSTRAINT_RE.search(hits[0].text) or len(hits[0].text) < 600):
             add(signal, hits[:3], note, 1)
-    creep = [p for p in prompts[1:] if CREEP_RE.search(p.text)]
+    creep = [p for p in prompts[1:] if CREEP_RE.search(said[p.seq])]
     if len(creep) >= 2:
         add("scope_creep", creep[:3], f"{len(creep)} additions were stacked onto ongoing work.")
     return [o for o in out if allowed_for_prompt_only(o.signal)] if s.prompt_only else out

@@ -21,6 +21,17 @@ STOPWORDS = set("the a an and or of to in on for with is are be it this that i w
 LANGUAGES = {".py": "Python", ".ts": "TypeScript", ".tsx": "TypeScript", ".js": "JavaScript", ".jsx": "JavaScript", ".go": "Go", ".rs": "Rust",
              ".swift": "Swift", ".java": "Java", ".kt": "Kotlin", ".rb": "Ruby", ".c": "C", ".cpp": "C++", ".cs": "C#", ".sql": "SQL", ".css": "CSS", ".html": "HTML"}
 
+# Material the developer attached rather than wrote.
+PASTED_RE = re.compile(r"<pasted_content\b[^>]*>.*?(?:</pasted_content\b[^>]*>|\Z)|```.*?(?:```|\Z)|^[ \t]*>[^\n]*$", re.S | re.M)
+LONG_PROMPT, LONG_PROMPT_KEPT = 2000, 600
+
+
+def own_words(text: str) -> str:
+    """The part of a prompt to read for intent. Very long prompts are mostly pasted, so only
+    their opening counts."""
+    text = PASTED_RE.sub(" ", text)
+    return (text[:LONG_PROMPT_KEPT] if len(text) > LONG_PROMPT else text).strip()
+
 
 def specificity(prompt: str) -> int:
     """0-4: names concrete artefacts, states constraints, has structure, has enough context."""
@@ -67,7 +78,7 @@ def session_metrics(s: Session) -> dict:
             failures += 1
             recovered += any(n.success and (set(n.tags) & set(e.tags) or n.text.split()[:2] == e.text.split()[:2]) for n in cmds[i + 1:])
     first_edit = next((e.seq for e in s.events if e.kind == "file_edit"), None)
-    planned = any(e.kind == "plan" and (first_edit is None or e.seq < first_edit) for e in s.events) or bool(prompts and PLAN_RE.search(prompts[0].text))
+    planned = any(e.kind == "plan" and (first_edit is None or e.seq < first_edit) for e in s.events) or bool(prompts and PLAN_RE.search(own_words(prompts[0].text)))
     langs = Counter(LANGUAGES[PurePosixPath(e.path).suffix.lower()] for e in edits if e.path and PurePosixPath(e.path).suffix.lower() in LANGUAGES)
     return {
         "key": s.key, "agent": s.agent, "repo": s.repo, "prompt_only": s.prompt_only,
@@ -85,9 +96,9 @@ def session_metrics(s: Session) -> dict:
         "test_runs": len(tests), "failed_test_runs": sum(t.success is False for t in tests), "debug_cycles": cycles,
         "commits": sum("commit" in c.tags and c.success is True for c in cmds),
         "pull_requests": sum("pr" in c.tags and c.success is True for c in cmds),
-        "corrections": sum(bool(CORRECTION_RE.search(p.text)) for p in prompts[1:]),
-        "redirections": sum(bool(REDIRECT_RE.search(p.text[:300])) for p in prompts[1:]),
-        "clarification_requests": sum(bool(CLARIFY_RE.search(p.text)) for p in prompts),
+        "corrections": sum(bool(CORRECTION_RE.search(own_words(p.text))) for p in prompts[1:]),
+        "redirections": sum(bool(REDIRECT_RE.search(own_words(p.text)[:300])) for p in prompts[1:]),
+        "clarification_requests": sum(bool(CLARIFY_RE.search(own_words(p.text))) for p in prompts),
         "interrupts": sum(e.kind == "interrupt" for e in s.events),
         "agent_questions": sum(e.kind == "question" for e in s.events),
         "delegations": sum(e.kind == "delegation" for e in s.events),
@@ -101,9 +112,7 @@ def recurring_phrases(sessions: list[Session], top: int = 12) -> list[dict]:
     seen: dict[str, set] = defaultdict(set)
     for s in sessions:
         for p in s.prompts():
-            if len(p.text) > 1500:
-                continue  # long pasted material is not the developer's phrasing
-            words = re.findall(r"[a-z']{2,}", p.text.lower())
+            words = re.findall(r"[a-z']{2,}", own_words(p.text).lower())
             for gram in zip(words, words[1:], words[2:]):
                 if sum(w not in STOPWORDS for w in gram) >= 2:
                     seen[" ".join(gram)].add(s.key)

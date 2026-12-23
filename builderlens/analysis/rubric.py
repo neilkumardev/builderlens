@@ -35,6 +35,11 @@ SIGNALS: dict[str, tuple[str, int, str, str]] = {
     "scope_creep": ("product", -1, "Expands scope mid-task", "Unrelated additions are stacked onto unfinished work."),
 }
 
+# The offline rules read these from wording, so they are shown as guesses to check, not as findings.
+KEYWORD_SIGNALS = {"scoped_spec", "decomposes_work", "underspecified_start", "specific_prompt", "course_correction",
+                   "vague_prompt", "correction_loop", "security_awareness", "user_focus", "scope_control",
+                   "integrates_feedback", "scope_creep"}
+
 # Visible only when the session records what the agent did.
 ACTION_SIGNALS = {"plan_before_code", "unplanned_broad_change", "delegates_work", "reaches_checkpoint", "recovers_from_errors",
                   "leaves_failure", "file_churn", "runs_tests", "verifies_after_edit", "reproduces_first", "unverified_change"}

@@ -1,6 +1,13 @@
 export type Obs = { signal: string; session_key: string; repo: string; refs: number[]; strength: number; note: string; excerpt: string; method: string; ts: string | null };
 export type Behaviour = { signal: string; label: string; sessions: number };
 export type Dimension = { label: string; score: number | null; status: string; confidence: number; observations?: number; sessions_with_evidence?: number; strengths?: Behaviour[]; improvements?: Behaviour[]; evidence?: Obs[] };
+type Split = { judged: number; reworked: number };
+export type Habit = {
+  id: string; dimension: string; label: string; chance: string; done_when: string; chances: number; done: number; rate: number | null;
+  by: { asked?: number; rules?: number; unprompted?: number }; by_month: { month: string; done: number; chances: number }[];
+  missed: string[]; rework: { done: Split; missed: Split } | null;
+};
+export type Outcomes = { held: number; reworked: number; reverted: number; too_recent: number; judged: number };
 export type Metrics = {
   sessions: number; prompts: number; repositories: number; active_days: number; active_hours: number; avg_prompt_words: number; avg_specificity: number;
   planned_share: number; prompt_only_sessions?: number; parallel_sessions: number; agents: Record<string, number>; models: Record<string, number>; languages: Record<string, number>;
@@ -14,9 +21,10 @@ export type Report = {
   created_at: string; analysis_version: string; demo: boolean; snapshot_count: number; mixed_methods: boolean; method: { analyzer: string };
   narrative?: { summary: string; strengths: string[]; focus_areas: string[] };
   metrics: Metrics; dimensions: Record<string, Dimension>;
-  patterns: { signal: string; label: string; definition: string; polarity: number; dimension: string; sessions: number; share: number; repositories: number; by_month: { month: string; sessions: number }[]; examples: Obs[] }[];
+  habits?: Habit[]; outcomes?: Outcomes;
+  patterns: { guess?: boolean; signal: string; label: string; definition: string; polarity: number; dimension: string; sessions: number; share: number; repositories: number; by_month: { month: string; sessions: number }[]; examples: Obs[] }[];
   archetypes: { status: string; primary: Archetype | null; secondary: Archetype | null; needed_sessions?: number };
   recommendations: { signal: string; observed: string; why: string; action: string; success_criterion: string; evidence: Obs[] }[];
-  repositories: { repo: string; metrics: Metrics; dimensions: Record<string, Dimension> }[];
+  repositories: { repo: string; metrics: Metrics; habits?: Habit[]; dimensions: Record<string, Dimension> }[];
   sessions: SessionRow[]; observations: Obs[];
 };

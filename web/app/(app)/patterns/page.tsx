@@ -7,7 +7,7 @@ export default async function Patterns() {
   const m = p.metrics;
   return (
     <>
-      <Title sub="Behaviours seen in at least three sessions. The counts above the list are measured from events; the patterns are inferred.">Behavioral patterns</Title>
+      <Title sub="Behaviours seen in at least three sessions. The counts above the list are measured from events; the patterns are inferred, and those marked as wording guesses deserve a check against their examples.">Behavioral patterns</Title>
       <h2 className="mb-2 text-lg">Measured</h2>
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Began with a plan" value={pct(m.planned_share)} />
@@ -24,7 +24,7 @@ export default async function Patterns() {
         {p.patterns.map((x) => (
           <Card key={x.signal}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="font-semibold"><span className={x.polarity > 0 ? "text-accent" : "text-warn"}>{x.polarity > 0 ? "+ Strength" : "− Watch"}</span> · {x.label}</span>
+              <span className="font-semibold"><span className={x.polarity > 0 ? "text-accent" : "text-warn"}>{x.polarity > 0 ? "+ Strength" : "− Watch"}</span> · {x.label}{x.guess && <span className="ml-2 rounded border border-line px-1 text-xs font-normal text-muted">wording guess</span>}</span>
               <span className="text-sm text-muted">{x.sessions} sessions ({pct(x.share)}) · {x.repositories} repositories</span>
             </div>
             <p className="text-sm text-muted">{x.definition}</p>

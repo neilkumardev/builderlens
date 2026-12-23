@@ -1,13 +1,19 @@
 """Validation of uploaded reports: bounded sizes and only the fields we store."""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from builderlens.analysis.rubric import SIGNALS, Observation
 
 Count = Field(ge=0)
+
+
+class Habit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    done: bool
+    by: Literal["asked", "rules", "unprompted"] | None = None
 
 
 class SessionRow(BaseModel):
@@ -47,6 +53,8 @@ class SessionRow(BaseModel):
     languages: dict[str, int]
     input_tokens: int = Count
     output_tokens: int = Count
+    practices: dict[Literal["plan", "verify", "tests", "recover", "commit"], Habit] = Field(default_factory=dict)
+    outcome: Literal["held", "reworked", "reverted", "too_recent"] | None = None
 
 
 class Phrase(BaseModel):

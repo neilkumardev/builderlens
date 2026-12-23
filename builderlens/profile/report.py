@@ -8,8 +8,9 @@ from datetime import datetime, timezone
 from .. import ANALYSIS_VERSION
 from ..analysis.rubric import RUBRIC_VERSION, Observation
 from ..metrics import aggregate, recurring_phrases, session_metrics
+from ..practices import session_practices
 from ..schema import Session
-from . import archetypes, recommendations, scoring
+from . import archetypes, habits, recommendations, scoring
 
 
 def build_from_parts(rows: list[dict], observations: list[Observation], phrases: list[dict]) -> dict:
@@ -27,24 +28,30 @@ def build_from_parts(rows: list[dict], observations: list[Observation], phrases:
         sub = [r for r in rows if r["repo"] == repo]
         sub_obs = [o for o in observations if o.repo == repo]
         repo_dims = scoring.score_dimensions(sub_obs, len(sub), sum(not r.get("prompt_only") for r in sub))
-        repos.append({"repo": repo, "metrics": aggregate(sub),
+        repos.append({"repo": repo, "metrics": aggregate(sub), "habits": habits.summarize(sub),
                       "dimensions": {k: {x: v[x] for x in ("label", "score", "status", "confidence")} for k, v in repo_dims.items()}})
     repos.sort(key=lambda r: -r["metrics"]["sessions"])
+    measured = habits.summarize(rows)
     return {
-        "metrics": metrics, "dimensions": dims, "patterns": pats,
+        "metrics": metrics, "habits": measured, "outcomes": habits.outcomes(rows), "dimensions": dims, "patterns": pats,
         "archetypes": archetypes.classify(archetypes.features(metrics, rows, observations), len(rows)),
-        "recommendations": recommendations.recommend(pats, metrics, observations),
+        "recommendations": recommendations.recommend(pats, metrics, observations, measured),
         "repositories": repos, "sessions": rows,
         "observations": [o.model_dump() for o in observations],
     }
 
 
 def build_report(sessions: list[Session], observations: list[Observation], method: dict, include_excerpts: bool = False,
-                 demo: bool = False) -> dict:
-    """`sessions` must already be redacted."""
+                 demo: bool = False, context: dict[str, dict] | None = None) -> dict:
+    """`sessions` must already be redacted. `context` comes from outcomes.context()."""
     if not include_excerpts:
         observations = [o.model_copy(update={"excerpt": ""}) for o in observations]
-    rows = [session_metrics(s) for s in sessions]
+    context = context or {}
+    rows = []
+    for s in sessions:
+        c = context.get(s.key, {})
+        rows.append({**session_metrics(s), "practices": session_practices(s, c.get("standing"), c.get("git")),
+                     "outcome": c.get("outcome")})
     phrases = recurring_phrases(sessions) if include_excerpts else []
     digest = hashlib.sha256("".join(sorted(s.key + s.digest() for s in sessions)).encode()).hexdigest()
     report = {

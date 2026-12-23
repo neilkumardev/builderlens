@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
-:root { --paper: #f4f5f1; --card: #ffffff; --ink: #141817; --muted: #59625f; --line: #dde1dc; --accent: #00897b; --warn: #a04a12; }
+:root { --paper: #f7f3e9; --card: #fffdf8; --ink: #201d17; --muted: #6d665a; --line: #e2dac8; --accent: #5f7355; --warn: #a8441f; --focus: #2a241c; }
 @media (prefers-color-scheme: dark) {
-  :root { --paper: #101312; --card: #171a19; --ink: #e9ece9; --muted: #9ba5a1; --line: #2a302e; --accent: #2a9d8a; --warn: #e3935a; }
+  :root { --paper: #15130f; --card: #1e1b15; --ink: #efeadd; --muted: #a89f8d; --line: #363025; --accent: #7f9872; --warn: #e08a5f; --focus: #2a241c; }
 }
 @theme inline {
   --color-paper: var(--paper); --color-card: var(--card); --color-ink: var(--ink); --color-muted: var(--muted);
-  --color-line: var(--line); --color-accent: var(--accent); --color-warn: var(--warn);
+  --color-line: var(--line); --color-accent: var(--accent); --color-warn: var(--warn); --color-focus: var(--focus);
   --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }

@@ -36,7 +36,35 @@ MISSING = {
 }
 
 
-def recommend(patterns: list[dict], metrics: dict, observations) -> list[dict]:
+# habit -> (signal, why, concrete change, related evidence signal)
+HABIT_ADVICE = {
+    "verify": ("unverified_change", *ADVICE["unverified_change"][:2], "unverified_change"),
+    "tests": ("runs_tests", *MISSING["runs_tests"], "unverified_change"),
+    "recover": ("leaves_failure", *ADVICE["leaves_failure"][:2], "leaves_failure"),
+    "plan": ("plan_before_code", *MISSING["plan_before_code"], "unplanned_broad_change"),
+    "commit": ("commit", "Uncommitted work is easy to lose and hard to review or roll back.",
+               "Ask for a commit once the checks pass, before starting the next thing.", None),
+}
+GOOD_ENOUGH = 0.8
+
+
+def from_habits(measured: list[dict], observations) -> list[dict]:
+    out = []
+    for h in measured:
+        if h["rate"] is None or h["rate"] >= GOOD_ENOUGH:
+            continue
+        signal, why, action, related = HABIT_ADVICE[h["id"]]
+        pct = round(h["rate"] * 100)
+        out.append({"signal": signal, "dimension": h["dimension"],
+                    "observed": f"{h['label']} {h['done']} of {h['chances']} times ({pct}%).",
+                    "evidence": [o.model_dump() for o in observations if o.signal == related][:3], "why": why, "action": action,
+                    "success_criterion": f"Reach at least {min(pct + 25, 90)}% over your next 20 chances.", "priority": 1 - h["rate"]})
+    return sorted(out, key=lambda r: (-r["priority"], r["signal"]))
+
+
+def recommend(patterns: list[dict], metrics: dict, observations, measured: list[dict]) -> list[dict]:
+    if all(o.method == "rules" for o in observations):  # advise only on what was counted, not on wording
+        return from_habits(measured, observations)
     n = metrics["sessions"] - metrics.get("prompt_only_sessions", 0)
     out = []
     for p in patterns:

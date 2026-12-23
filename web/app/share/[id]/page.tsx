@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
-import { Card, Score, Stat, Title } from "@/components/ui";
+import { Card, Habits, Score, Stat, Title } from "@/components/ui";
 import { API_URL } from "@/lib/config";
-import type { Archetype, Dimension } from "@/lib/types";
+import type { Archetype, Dimension, Habit } from "@/lib/types";
 
-type Shared = { demo: boolean; created_at: string; analyzer: string; metrics: { sessions: number; repositories: number; active_days: number }; dimensions: Record<string, Dimension>; archetypes: { primary: Archetype | null; secondary: Archetype | null } };
+type Shared = { demo: boolean; created_at: string; analyzer: string; metrics: { sessions: number; repositories: number; active_days: number }; dimensions: Record<string, Dimension>; habits?: Habit[]; archetypes: { primary: Archetype | null; secondary: Archetype | null } };
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -19,7 +19,8 @@ export default async function Share({ params }: { params: Promise<{ id: string }
       <div className="mb-4 grid grid-cols-3 gap-3">
         <Stat label="Sessions" value={r.metrics.sessions} /><Stat label="Repositories" value={r.metrics.repositories} /><Stat label="Active days" value={r.metrics.active_days} />
       </div>
-      <Card>{Object.entries(r.dimensions).map(([k, d]) => <Score key={k} d={d} />)}</Card>
+      <Card title="Work habits"><Habits items={(r.habits ?? []).map((h) => ({ ...h, by: {} }))} /></Card>
+      {Object.values(r.dimensions).some((d) => d.score !== null) && <Card className="mt-4">{Object.entries(r.dimensions).map(([k, d]) => <Score key={k} d={d} />)}</Card>}
       <p className="mt-4 text-xs text-muted">Self-reported from the owner&apos;s own session history. Not a certification.</p>
     </main>
   );

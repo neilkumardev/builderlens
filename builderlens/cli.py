@@ -15,6 +15,7 @@ from rich.markup import escape
 from rich.progress import Progress
 from rich.table import Table
 
+from . import outcomes
 from .analysis import heuristic, model_analyzer
 from .analysis.providers import ProviderError, make_provider
 from .discovery import home_root, load_sessions, unsupported_agents
@@ -111,6 +112,7 @@ def analyze(
     max_usd: Optional[float] = typer.Option(None, "--max-usd", help="Stop sending requests past this estimated spend."),
     include_excerpts: bool = typer.Option(False, help="Store short redacted prompt excerpts in the report."),
     demo: bool = typer.Option(False, help="Label the report as demonstration data."),
+    no_git: bool = typer.Option(False, "--no-git", help="Do not read project git histories to see what held up."),
     yes: bool = typer.Option(False, "--yes", "-y", help="Skip the confirmation before sending data."),
 ):
     """Analyse sessions and save a report. Local-only unless you pass --provider."""
@@ -164,7 +166,8 @@ def analyze(
         method = {"analyzer": f"model:{ai.model}", "transmitted": True, "provider": provider,
                   **{k: run_stats[k] for k in ("requests", "failed", "skipped_budget")}}
     from_demo_home = (home_root(home) / ".builderlens-demo").exists()
-    report = build_report(clean, observations, method, include_excerpts, demo or from_demo_home)
+    facts_on_disk = outcomes.context(sessions, home_root(home), use_git=not no_git)
+    report = build_report(clean, observations, method, include_excerpts, demo or from_demo_home, facts_on_disk)
     if ai:
         try:
             facts = {"dimensions": {k: {x: v[x] for x in ("score", "confidence", "strengths", "improvements")} for k, v in report["dimensions"].items()},
@@ -192,10 +195,24 @@ def _print_report(r: dict):
     label = " [DEMONSTRATION DATA]" if r.get("demo") else ""
     console.print(f"\n[bold]Builder profile[/]{escape(label)}  ({r['method']['analyzer']})")
     console.print(f"{m['sessions']} sessions, {m['prompts']} prompts, {m['repositories']} repositories, {m['active_days']} active days")
-    table = Table("Dimension", "Score", "Confidence", "Observations")
-    for d in r["dimensions"].values():
-        table.add_row(d["label"], d["status"].replace("_", " ") if d["score"] is None else str(d["score"]), f"{d['confidence']:.0%}", str(d["observations"]))
-    console.print(table)
+    if r.get("habits"):
+        table = Table("Habit", "Done", "Chances", "Rate", "Agent unprompted")
+        for h in r["habits"]:
+            table.add_row(h["label"], str(h["done"]), str(h["chances"]), "too few" if h["rate"] is None else f"{h['rate']:.0%}",
+                          str(h["by"].get("unprompted", 0)) if h["by"] else "-")
+        console.print(table)
+    o = r.get("outcomes") or {}
+    if o.get("judged"):
+        console.print(f"Committed work after 7 days: {o['held']} held, {o['reworked']} fixed again, {o['reverted']} reverted "
+                      f"({o['too_recent']} too recent to say).")
+    scored = [d for d in r["dimensions"].values() if d["score"] is not None]
+    if scored:
+        table = Table("Dimension", "Score", "Confidence", "Observations")
+        for d in scored:
+            table.add_row(d["label"], str(d["score"]), f"{d['confidence']:.0%}", str(d["observations"]))
+        console.print(table)
+    else:
+        console.print("[dim]No 0-100 scores without model analysis: the rates above are counted from what happened.[/]")
     a = r["archetypes"]
     console.print("Archetype: " + (" + ".join(x["name"] for x in (a["primary"], a["secondary"]) if x) or a["status"].replace("_", " ")))
     for rec in r["recommendations"][:3]:

@@ -153,6 +153,7 @@ def history(db: DB, user_id: str) -> list[dict]:
                     "sessions": r["metrics"]["sessions"], "shared": s.share_id, "planned_share": r["metrics"]["planned_share"],
                     "test_runs_per_session": round(r["metrics"]["test_runs"] / max(r["metrics"]["sessions"], 1), 2),
                     "scores": {k: d["score"] for k, d in r["dimensions"].items()},
+                    "habits": {h["id"]: h["rate"] for h in r.get("habits", [])},
                     "patterns": [p["signal"] for p in r["patterns"]],
                     "model_shares": {k: round(v / total, 3) for k, v in list(models.items())[:5]}})
     return out
@@ -186,6 +187,7 @@ def shared_view(report: dict) -> dict:
         "demo": report["demo"], "created_at": report["created_at"], "analyzer": report["method"]["analyzer"],
         "metrics": {k: m_[k] for k in ("sessions", "repositories", "active_days", "agents", "models")},
         "dimensions": {k: {x: d[x] for x in ("label", "score", "status", "confidence", "strengths")} for k, d in report["dimensions"].items()},
+        "habits": [{x: h[x] for x in ("id", "label", "chances", "done", "rate")} for h in report.get("habits", [])],
         "archetypes": {"status": report["archetypes"]["status"], **{
             rank: ({x: a[x] for x in ("name", "description", "fit")} if (a := report["archetypes"][rank]) else None)
             for rank in ("primary", "secondary")}},

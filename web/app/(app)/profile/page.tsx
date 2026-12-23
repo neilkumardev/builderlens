@@ -1,4 +1,4 @@
-import { Card, Empty, Evidence, Score, Title, pct } from "@/components/ui";
+import { Card, Empty, Evidence, Habits, Score, Title, pct } from "@/components/ui";
 import { getProfile } from "@/lib/profile";
 import type { Archetype } from "@/lib/types";
 
@@ -21,8 +21,10 @@ export default async function Profile() {
   const { primary, secondary, status } = p.archetypes;
   return (
     <>
-      <Title sub="Scores are computed from the listed observations. A dimension without enough evidence has no score, which is not a low score.">Builder profile</Title>
+      <Title sub="Habit rates are counted from what happened in your sessions. 0–100 scores appear only with model analysis.">Builder profile</Title>
       {p.narrative && <Card className="mb-4"><p>{p.narrative.summary}</p><p className="mt-2 text-xs text-muted">Model-written summary of the aggregated findings.</p></Card>}
+      <Card title="Work habits" className="mb-4"><Habits items={p.habits ?? []} detail /></Card>
+      {p.method.analyzer === "rules" && primary && <p className="mb-2 text-xs text-muted">Archetypes are a rough guess: they rest partly on wording cues.</p>}
       <div className="grid gap-4 lg:grid-cols-2">
         {primary ? <Arch a={primary} rank="Primary" /> : <Card><p className="text-sm text-muted">{status === "insufficient_evidence" ? `Archetypes need at least ${p.archetypes.needed_sessions} sessions.` : "No archetype fits clearly yet."}</p></Card>}
         {secondary && <Arch a={secondary} rank="Secondary" />}
@@ -31,12 +33,12 @@ export default async function Profile() {
         <Card key={k} className="mt-4">
           <Score d={d} />
           <div className="mt-3 grid gap-4 text-sm sm:grid-cols-2">
-            <div><h3 className="font-semibold">Strengths</h3>
+            <div><h3 className="font-semibold">{d.score === null ? "Spotted" : "Strengths"}</h3>
               {d.strengths?.length ? d.strengths.map((s) => <div key={s.signal}>+ {s.label} <span className="text-muted">({s.sessions} sessions)</span></div>) : <div className="text-muted">None observed.</div>}</div>
             <div><h3 className="font-semibold">To improve</h3>
               {d.improvements?.length ? d.improvements.map((s) => <div key={s.signal}><span className="text-warn">−</span> {s.label} <span className="text-muted">({s.sessions} sessions)</span></div>) : <div className="text-muted">None observed.</div>}</div>
           </div>
-          <details className="mt-3"><summary className="cursor-pointer text-sm text-muted">Supporting evidence ({d.evidence?.length ?? 0} of {d.observations})</summary>
+          <details className="mt-3"><summary className="cursor-pointer text-sm text-muted">{d.score === null ? "Examples to check" : "Supporting evidence"} ({d.evidence?.length ?? 0} of {d.observations})</summary>
             <div className="mt-3"><Evidence items={d.evidence ?? []} /></div></details>
         </Card>
       ))}
